@@ -1,0 +1,24 @@
+name: Device support request
+description: My Razer mouse isn't detected, or the battery reading is wrong
+labels: [device]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Mouse model
+      placeholder: e.g. Razer Viper V3 Pro
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: In Batto open **Device → Copy diagnostics for a bug report** with the mouse (or its dongle) plugged in, and paste the result here.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: probe
+    attributes:
+      label: Output of `npm run probe` (optional)
+      render: text

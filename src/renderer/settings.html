@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: file:;" />
+    <title>Batto Settings</title>
+    <link rel="stylesheet" href="widget-ui.css" />
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <header class="titlebar">
+      <img class="tb-logo" id="tbLogo" alt="" />
+      <span class="tb-title">Batto</span>
+      <span class="tb-sub" id="tbStatus">Searching…</span>
+    </header>
+
+    <div class="layout">
+      <nav class="sidebar" id="nav">
+        <a data-page="dashboard" class="active"><i>◉</i>Dashboard</a>
+        <a data-page="appearance"><i>✦</i>Appearance</a>
+        <a data-page="colors"><i>◐</i>Colors</a>
+        <a data-page="widget"><i>▣</i>Widget</a>
+        <a data-page="alerts"><i>♪</i>Alerts</a>
+        <a data-page="charging"><i>ϟ</i>Charging</a>
+        <a data-page="history"><i>⌁</i>History</a>
+        <a data-page="device"><i>⌖</i>Device</a>
+        <a data-page="general"><i>⚙</i>General</a>
+        <a data-page="about"><i>ⓘ</i>About</a>
+        <div class="nav-foot">
+          <button class="btn ghost small" id="btnToggleWidget">Hide widget</button>
+        </div>
+      </nav>
+
+      <main class="content" id="content"></main>
+
+      <aside class="preview-pane" id="previewPane">
+        <div class="pv-title">Live preview</div>
+        <div class="pv-stage" id="pvStage"><div id="pvRoot"></div></div>
+        <div class="pv-controls">
+          <label class="pv-row">
+            <span>Level</span>
+            <input type="range" id="pvLevel" min="0" max="100" value="72" />
+            <b id="pvLevelVal">72%</b>
+          </label>
+          <div class="seg" id="pvMode">
+            <button data-v="live" class="on">Live</button>
+            <button data-v="battery">On battery</button>
+            <button data-v="charging">Charging</button>
+            <button data-v="asleep">Asleep</button>
+          </div>
+          <div class="seg" id="pvBg">
+            <button data-v="dark" class="on">Dark desk</button>
+            <button data-v="light">Light desk</button>
+            <button data-v="photo">Wallpaper</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="render.js"></script>
+    <script src="settings.js"></script>
+  </body>
+</html>

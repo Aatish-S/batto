@@ -1,0 +1,25 @@
+name: Bug report
+description: Something isn't working as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: In Batto open **Device → Copy diagnostics for a bug report** and paste the result here.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Batto version

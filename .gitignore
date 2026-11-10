@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Builds & Binaries
+dist/
+build/
+*.exe
+*.msi
+*.zip
+*.tar.gz
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment & Runtime data
+.env
+.env.local
+userData/
+*.corrupt
+
+# Editor, OS & tooling files
+.vscode/
+.idea/
+.claude/
+.claude-mem/
+*.sublime-project
+*.sublime-workspace
+Thumbs.db
+[Dd]esktop.ini
+.DS_Store

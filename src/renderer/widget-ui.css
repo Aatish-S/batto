@@ -1,0 +1,221 @@
+/* Batto widget component styles (shared by widget + settings preview) */
+
+.bw {
+  display: inline-block;
+  font-family: var(--font);
+  color: var(--fg);
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  line-height: 1.15;
+}
+.bw .bw-card {
+  position: relative;
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  transition: opacity 0.4s, transform 0.2s;
+  box-sizing: border-box;
+}
+.bw.border .bw-card { box-shadow: inset 0 0 0 1px var(--bdr); }
+.bw.shadow .bw-card { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 0 0 1px var(--bdr); }
+.bw.shadow:not(.border) .bw-card { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+.bw.asleep .bw-card { opacity: 0.55; }
+
+.bw .ico { width: 1em; height: 1em; display: inline-block; vertical-align: -0.12em; flex: none; }
+.bw .bolt { fill: var(--accent); width: 0.9em; height: 0.9em; }
+.bw.glow .bolt { filter: drop-shadow(0 0 4px var(--accent-glow)); }
+.bw .pct { font-weight: var(--weight); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.bw .sign { font-size: 0.55em; opacity: 0.7; margin-left: 1px; font-weight: 600; }
+.bw .name { font-size: 12px; font-weight: 600; color: var(--dim); display: inline-flex; align-items: center; gap: 6px; }
+.bw .status { font-size: 11px; color: var(--dim); margin-top: 3px; }
+.bw .conn { color: var(--dim); font-size: 13px; display: inline-flex; }
+
+/* ---------------- Ring ---------------- */
+.bw.style-ring .bw-card { display: flex; flex-direction: column; align-items: center; padding: 14px 18px 12px; min-width: 96px; }
+.bw .ring { position: relative; width: 92px; height: 92px; }
+.bw .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.bw .ring .track { fill: none; stroke: var(--track); }
+.bw .ring .fill { fill: none; stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 0.8s ease, stroke 0.5s; }
+.bw.glow .ring .fill { filter: drop-shadow(0 0 4px var(--accent-glow)); }
+.bw .ring-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 1px; }
+.bw .ring-center .pct { font-size: 26px; }
+.bw .ring-center .bolt { font-size: 16px; margin-right: 1px; }
+.bw.style-ring .meta { text-align: center; margin-top: 8px; }
+.bw.style-ring .corner { position: absolute; top: 9px; right: 10px; font-size: 12px; }
+
+/* ---------------- Bar ---------------- */
+.bw.style-bar .bw-card { min-width: 190px; padding: 12px 14px 12px; }
+.bw .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bw.style-bar .mid { justify-content: flex-start; gap: 6px; margin: 4px 0 8px; }
+.bw.style-bar .mid .pct { font-size: 30px; }
+.bw.style-bar .mid .bolt { font-size: 20px; }
+.bw .bar { height: 8px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.bw .bar-fill,
+.bw .batt-fill,
+.bw .pill-bar-fill { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width 0.8s ease, background 0.5s; position: relative; overflow: hidden; }
+.bw.glow .bar-fill { box-shadow: 0 0 10px var(--accent-glow); }
+.bw.style-bar .status { margin-top: 7px; }
+
+/* ---------------- Pill ---------------- */
+.bw.style-pill .bw-card { display: flex; align-items: center; gap: 7px; padding: 7px 14px 7px 11px; border-radius: max(var(--radius), 14px); }
+.bw.style-pill .pill-ico { color: var(--accent); font-size: 16px; display: inline-flex; }
+.bw.style-pill .pct { font-size: 17px; }
+.bw.style-pill .bolt { font-size: 13px; }
+.bw .pill-bar { width: 38px; height: 5px; border-radius: 99px; background: var(--track); overflow: hidden; display: inline-block; margin-left: 3px; }
+
+/* ---------------- Battery ---------------- */
+.bw.style-battery .bw-card { padding: 12px 14px; min-width: 150px; }
+.bw.style-battery .row.top { margin-bottom: 8px; }
+.bw .batt-wrap { display: flex; align-items: center; }
+.bw .batt { position: relative; flex: 1; height: 38px; min-width: 120px; border-radius: 9px; box-shadow: inset 0 0 0 2px var(--track); padding: 4px; box-sizing: border-box; }
+.bw .batt-fill { border-radius: 5px; }
+.bw.glow .batt-fill { box-shadow: 0 0 12px var(--accent-glow); }
+.bw .batt-cap { width: 4px; height: 14px; border-radius: 0 3px 3px 0; background: var(--track); margin-left: 2px; }
+.bw .batt-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 3px; }
+.bw .batt-label .pct { font-size: 18px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+.bw.style-battery.theme-light .batt-label .pct { text-shadow: 0 0 4px rgba(255, 255, 255, 0.9); }
+.bw .batt-label .bolt { fill: var(--fg); font-size: 15px; }
+.bw.style-battery .status { margin-top: 7px; }
+
+/* ---------------- Minimal ---------------- */
+.bw.style-minimal .bw-card { background: transparent; box-shadow: none !important; padding: 4px 8px; display: flex; align-items: center; gap: 4px; }
+.bw.style-minimal .pct { font-size: 28px; color: var(--accent); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+.bw.style-minimal.glow .pct { text-shadow: 0 0 10px var(--accent-glow), 0 1px 4px rgba(0, 0, 0, 0.6); }
+.bw.style-minimal .bolt { font-size: 20px; }
+
+/* ---------------- Animations ---------------- */
+/* Ring Charging: Pulsing halo + orbiting energy spark */
+.bw .ring .charge-pulse {
+  fill: none;
+  stroke: var(--accent);
+  opacity: 0;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.bw.anim.charging .ring .charge-pulse {
+  animation: bw-ring-pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+.bw .ring .charge-orb {
+  fill: none;
+  stroke: #ffffff;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px #ffffff) drop-shadow(0 0 10px var(--accent-glow)) drop-shadow(0 0 16px var(--accent));
+  transform-origin: 50px 50px;
+  pointer-events: none;
+}
+.bw.anim.charging .ring .charge-orb {
+  animation: bw-orb-spin 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.bw.anim.charging .ring .fill {
+  animation: bw-ring-glow 2s ease-in-out infinite;
+}
+
+/* Electric Lightning Bolt Pulse */
+.bw.anim.charging .bolt {
+  animation: bw-bolt-charge 1.6s ease-in-out infinite;
+}
+
+/* Bar / Battery / Pill Charging: Fluid energy wave */
+.bw.anim.charging .bar-fill,
+.bw.anim.charging .batt-fill,
+.bw.anim.charging .pill-bar-fill {
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    rgba(255, 255, 255, 0.85) 45%,
+    var(--accent) 70%,
+    rgba(255, 255, 255, 0.85) 85%,
+    var(--accent) 100%
+  );
+  background-size: 250% 100%;
+  animation: bw-gradient-flow 2s linear infinite;
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+
+.bw.anim.charging .bar-fill::after,
+.bw.anim.charging .batt-fill::after,
+.bw.anim.charging .pill-bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.6) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: bw-laser-sweep 1.5s ease-in-out infinite;
+}
+
+/* Ambient breathing aura while charging */
+.bw.anim.charging .bw-card {
+  box-shadow: 0 6px 22px var(--accent-soft), inset 0 0 0 1px var(--accent) !important;
+  animation: bw-card-breathe 2.8s ease-in-out infinite;
+}
+
+.bw.anim.low .pct { animation: bw-blink 2.2s ease-in-out infinite; }
+.bw.anim.nolevel .pct { opacity: 0.6; }
+
+@keyframes bw-ring-pulse {
+  0% { stroke-width: 8px; opacity: 0.7; filter: drop-shadow(0 0 2px var(--accent-glow)); }
+  50% { stroke-width: 13px; opacity: 0.15; filter: drop-shadow(0 0 14px var(--accent-glow)); }
+  100% { stroke-width: 8px; opacity: 0.7; filter: drop-shadow(0 0 2px var(--accent-glow)); }
+}
+
+@keyframes bw-orb-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bw-ring-glow {
+  0%, 100% { filter: drop-shadow(0 0 3px var(--accent-glow)); opacity: 1; }
+  50% { filter: drop-shadow(0 0 10px var(--accent-glow)) drop-shadow(0 0 18px var(--accent)); opacity: 0.88; }
+}
+
+@keyframes bw-bolt-charge {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 4px var(--accent-glow));
+    opacity: 0.95;
+  }
+  35% {
+    transform: scale(1.22);
+    filter: drop-shadow(0 0 8px #ffffff) drop-shadow(0 0 16px var(--accent-glow));
+    opacity: 1;
+  }
+  70% {
+    transform: scale(0.95);
+    filter: drop-shadow(0 0 5px var(--accent-glow));
+    opacity: 0.85;
+  }
+}
+
+@keyframes bw-gradient-flow {
+  0% { background-position: 100% 0; }
+  100% { background-position: -150% 0; }
+}
+
+@keyframes bw-laser-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes bw-card-breathe {
+  0%, 100% {
+    box-shadow: 0 4px 16px var(--accent-soft), inset 0 0 0 1px var(--bdr) !important;
+  }
+  50% {
+    box-shadow: 0 8px 30px var(--accent-glow), inset 0 0 0 1px var(--accent) !important;
+  }
+}
+
+@keyframes bw-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+/* Attention flash (alerts) */
+.flash .bw .bw-card { animation: bw-flash 0.6s ease-in-out 5; }
+@keyframes bw-flash {
+  0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow), inset 0 0 0 1px var(--bdr); transform: scale(1); }
+  50% { box-shadow: 0 0 0 6px var(--accent-glow), inset 0 0 0 1px var(--accent); transform: scale(1.04); }
+}

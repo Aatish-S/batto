@@ -1,0 +1,73 @@
+{
+  "name": "batto",
+  "productName": "Batto",
+  "version": "1.1.0",
+  "description": "A tiny, customizable desktop widget that tracks your Razer mouse battery and charging status.",
+  "main": "src/main.js",
+  "author": "Batto",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aatish-S/batto.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Aatish-S/batto/issues"
+  },
+  "homepage": "https://github.com/Aatish-S/batto#readme",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "probe": "node scripts/probe.js",
+    "check": "node scripts/check-syntax.js",
+    "test": "node --test",
+    "icons": "electron scripts/make-icons.js",
+    "rebuild": "electron-builder install-app-deps",
+    "dist": "npm run icons && electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "node-hid": "^3.1.2"
+  },
+  "devDependencies": {
+    "electron": "^45.2.3",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.batto.app",
+    "productName": "Batto",
+    "icon": "assets/icon.ico",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/node-hid/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Batto",
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}.${ext}"
+    }
+  }
+}
