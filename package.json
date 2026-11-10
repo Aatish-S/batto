@@ -20,6 +20,7 @@
   "scripts": {
     "start": "electron .",
     "demo": "electron . --demo",
+    "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-shortcut.ps1",
     "probe": "node scripts/probe.js",
     "check": "node scripts/check-syntax.js",
     "test": "node --test",

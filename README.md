@@ -104,6 +104,18 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 npm start
 ```
 
+### 3. Starting Batto easily
+
+| Method | How |
+| :--- | :--- |
+| **Double-click** | Open the folder and double-click **`Batto.cmd`**. It installs dependencies on the first run, then starts the widget with no console window. Use `Batto.cmd --demo` for the simulated battery cycle. |
+| **Desktop & Start menu shortcut** | Run `npm run shortcut` once. You'll get a *Batto* icon on your Desktop and in the Start menu. |
+| **Start with Windows** | Open Batto's settings → *General* → **Start with Windows**. |
+| **Global hotkey** | Press `Ctrl+Alt+B` (changeable in settings) to show/hide the widget. |
+| **Installer** | Build `Batto-Setup-<version>.exe` (see below) for a normal install with shortcuts. |
+
+Batto keeps running in the system tray when you close its windows; use the tray icon to reopen settings or quit.
+
 * **Demo Simulation**: Run `npm run demo` to watch a simulated discharge/charge cycle and preview all animations and alerts without needing the physical mouse plugged in.
 * **Hardware Probe**: Run `npm run probe` to inspect connected HID devices and check raw battery packets in your console.
 * **Tests & Checks**: Run `npm test` for the unit tests and `npm run check` for a syntax check of every source file.

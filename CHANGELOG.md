@@ -15,6 +15,7 @@
 - Device page only offered four DeathAdder PIDs as "Preferred device"; it now lists every supported model.
 
 ### Added
+- Easy ways to start: double-click `Batto.cmd` launcher (auto-installs on first run), `npm run shortcut` to create Desktop / Start menu shortcuts.
 - Export / import settings (General page).
 - "Copy diagnostics for a bug report" button (Device page).
 - Pause polling while the PC is asleep.
