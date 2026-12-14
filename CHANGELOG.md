@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Mouse page: read and set DPI and the polling rate (125, 500, 1000 Hz), with DPI presets in the tray menu.
+
 ## 1.1.0
 
 ### Fixed

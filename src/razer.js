@@ -22,18 +22,48 @@ const CMD_BATTERY = { cls: 0x07, id: 0x80, size: 0x02 };
 const CMD_CHARGING = { cls: 0x07, id: 0x84, size: 0x02 };
 const FALLBACK_TIDS = [0x1f, 0x3f, 0xff, 0x9f];
 
+// Mouse settings. Command numbers follow OpenRazer's driver.
+const CMD_GET_DPI = { cls: 0x04, id: 0x85, size: 0x07 };
+const CMD_SET_DPI = { cls: 0x04, id: 0x05, size: 0x07 };
+const CMD_GET_POLLING = { cls: 0x00, id: 0x85, size: 0x01 };
+const CMD_SET_POLLING = { cls: 0x00, id: 0x05, size: 0x01 };
+const VARSTORE = 0x01; // keep the value in the mouse's own memory
+const POLLING_CODES = { 1000: 0x01, 500: 0x02, 125: 0x08 };
+const DPI_MIN = 100;
+const DPI_MAX = 30000;
+
+function clampDpi(v) {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) ? Math.max(DPI_MIN, Math.min(DPI_MAX, n)) : null;
+}
+
+/** Arguments for "set DPI": storage, X (big endian), Y (big endian), two zeros. */
+function dpiArgs(x, y = x) {
+  return [VARSTORE, x >> 8, x & 0xff, y >> 8, y & 0xff, 0, 0];
+}
+
+function decodeDpi(report) {
+  return { x: (report[9] << 8) | report[10], y: (report[11] << 8) | report[12] };
+}
+
+function decodePolling(code) {
+  const hit = Object.entries(POLLING_CODES).find(([, c]) => c === code);
+  return hit ? Number(hit[0]) : null;
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Remembers which interface path + transaction id worked per PID.
 const cache = new Map();
 
-function buildReport(tid, cmd) {
+function buildReport(tid, cmd, args = []) {
   const r = Buffer.alloc(REPORT_LEN);
   r[0] = STATUS.NEW;
   r[1] = tid;
   r[5] = cmd.size;
   r[6] = cmd.cls;
   r[7] = cmd.id;
+  for (let i = 0; i < args.length; i++) r[8 + i] = args[i];
   let crc = 0;
   for (let i = 2; i < 88; i++) crc ^= r[i];
   r[88] = crc;
@@ -77,8 +107,8 @@ async function closeDev(dev) {
   }
 }
 
-async function transact(dev, tid, cmd) {
-  const out = Array.from(Buffer.concat([Buffer.from([0x00]), buildReport(tid, cmd)]));
+async function transact(dev, tid, cmd, args = []) {
+  const out = Array.from(Buffer.concat([Buffer.from([0x00]), buildReport(tid, cmd, args)]));
   try {
     await dev.sendFeatureReport(out);
   } catch {
@@ -181,6 +211,92 @@ async function queryGroup(group) {
 
 let busy = false;
 
+// One conversation with the mouse at a time, so a battery poll never interleaves with a settings change.
+let chain = Promise.resolve();
+function exclusive(fn) {
+  const run = chain.then(fn, fn);
+  chain = run.catch(() => {});
+  return run;
+}
+
+/** Opens the first mouse that answers and runs fn(dev, tid, info). */
+async function withMouse(preferredPid, fn) {
+  if (!HID) return { ok: false, error: 'node-hid failed to load' };
+  let groups = await findCandidates();
+  if (preferredPid) {
+    groups = [...groups.filter((g) => g.info.pid === preferredPid), ...groups.filter((g) => g.info.pid !== preferredPid)];
+  }
+  if (!groups.length) return { ok: false, error: 'No supported mouse found.' };
+  for (const group of groups) {
+    const { info } = group;
+    const cached = cache.get(info.pid);
+    const paths = group.interfaces.map((i) => i.path);
+    if (cached && paths.includes(cached.path)) paths.unshift(cached.path);
+    const tids = [...new Set([cached?.tid, info.tid, ...FALLBACK_TIDS].filter((t) => t != null))];
+    for (const path of new Set(paths)) {
+      let dev;
+      try {
+        dev = await openPath(path);
+      } catch {
+        continue;
+      }
+      try {
+        for (const tid of tids) {
+          const probe = await transact(dev, tid, CMD_GET_DPI, [VARSTORE]);
+          if (!probe) continue;
+          if (probe[0] !== STATUS.OK) break;
+          cache.set(info.pid, { path, tid });
+          return await fn(dev, tid, info);
+        }
+      } finally {
+        await closeDev(dev);
+      }
+    }
+  }
+  return { ok: false, error: 'The mouse did not answer. Move it to wake it, then try again.' };
+}
+
+async function readSettings(dev, tid, info) {
+  const d = await transact(dev, tid, CMD_GET_DPI, [VARSTORE]);
+  const p = await transact(dev, tid, CMD_GET_POLLING);
+  return {
+    ok: true,
+    deviceName: info.name,
+    dpi: d && d[0] === STATUS.OK ? decodeDpi(d) : null,
+    pollingRate: p && p[0] === STATUS.OK ? decodePolling(p[8]) : null,
+  };
+}
+
+/** Reads DPI and polling rate. */
+function getMouseSettings(opts = {}) {
+  return exclusive(() => withMouse(opts.preferredPid, readSettings));
+}
+
+/** Sets DPI (same on both axes), then reads it back so the caller sees what the mouse really stored. */
+function setDpi(value, opts = {}) {
+  const dpi = clampDpi(value);
+  if (dpi == null) return Promise.resolve({ ok: false, error: 'Enter a number for DPI.' });
+  return exclusive(() =>
+    withMouse(opts.preferredPid, async (dev, tid, info) => {
+      const r = await transact(dev, tid, CMD_SET_DPI, dpiArgs(dpi));
+      if (!r || r[0] !== STATUS.OK) return { ok: false, error: 'The mouse refused that DPI.' };
+      return readSettings(dev, tid, info);
+    })
+  );
+}
+
+function setPollingRate(hz, opts = {}) {
+  const code = POLLING_CODES[hz];
+  if (!code) return Promise.resolve({ ok: false, error: 'Polling rate must be 125, 500 or 1000 Hz.' });
+  return exclusive(() =>
+    withMouse(opts.preferredPid, async (dev, tid, info) => {
+      const r = await transact(dev, tid, CMD_SET_POLLING, [code]);
+      if (!r || r[0] !== STATUS.OK) return { ok: false, error: 'The mouse refused that polling rate.' };
+      return readSettings(dev, tid, info);
+    })
+  );
+}
+
 /**
  * Reads battery + charging state.
  * @param {{preferredPid?: number|null}} opts
@@ -191,6 +307,10 @@ async function poll(opts = {}) {
   }
   if (busy) return null;
   busy = true;
+  return exclusive(() => pollOnce(opts));
+}
+
+async function pollOnce(opts) {
   try {
     let groups = await findCandidates();
     if (opts.preferredPid) {
@@ -235,4 +355,16 @@ async function scan() {
   return { hidAvailable: !!HID, error: hidLoadError?.message || null, devices: [...seen.values()] };
 }
 
-module.exports = { poll, scan, buildReport, parseResponse };
+module.exports = {
+  poll,
+  scan,
+  getMouseSettings,
+  setDpi,
+  setPollingRate,
+  buildReport,
+  parseResponse,
+  clampDpi,
+  dpiArgs,
+  decodeDpi,
+  decodePolling,
+};

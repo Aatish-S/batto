@@ -19,6 +19,12 @@ A small Windows widget that shows your Razer mouse battery on the desktop and in
 - Hide it automatically while the battery is above a level you choose.
 - Animations while charging.
 
+### Mouse settings
+- Set the DPI from presets or type your own, and pick a 125, 500 or 1000 Hz polling rate. The tray menu has the DPI presets too.
+- The mouse stores the values itself. If Razer Synapse is running, it may put its own back.
+- Batto does not edit the DPI stages used by the button on the mouse.
+- Tested on a DeathAdder V3 Pro. Polling rates above 1000 Hz are not supported.
+
 ### Battery estimates
 - Time left on battery and time until full.
 - Batto fits a line through the recent readings to work out the rate, and remembers your average charge and drain rates between restarts.

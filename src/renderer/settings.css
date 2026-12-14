@@ -174,3 +174,11 @@ body.show-preview .preview-pane { display: flex; }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 20px); background: var(--bg3); border: 1px solid var(--line); padding: 10px 16px; border-radius: 10px; opacity: 0; transition: 0.25s; pointer-events: none; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.err { border-color: rgba(255, 77, 94, 0.5); color: #ffb3bb; }
+
+/* Mouse page */
+.mouse-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.mouse-now { display: flex; align-items: baseline; gap: 12px; }
+.mouse-now b { font-size: 40px; font-weight: 800; }
+.mouse-now span, .mouse-note { color: var(--fg2); }
+.mouse-note { margin: 0; font-size: 12.5px; }
+.mouse-custom input { width: 110px; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); color: inherit; font: inherit; }

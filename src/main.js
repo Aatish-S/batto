@@ -145,6 +145,49 @@ function demoReading() {
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* Mouse settings (DPI and polling rate)                               */
+/* ------------------------------------------------------------------ */
+
+const DPI_PRESETS = [400, 800, 1200, 1600, 3200];
+const demoMouse = { ok: true, deviceName: 'DeathAdder V3 Pro (demo)', dpi: { x: 1600, y: 1600 }, pollingRate: 1000 };
+let mouse = null; // last values read from the mouse
+
+const isDemo = () => S().device.demoMode || process.argv.includes('--demo');
+
+async function mouseCall(action, value) {
+  const opts = { preferredPid: S().device.preferredPid || null };
+  let r;
+  if (isDemo()) {
+    const dpi = razer.clampDpi(value);
+    if (action === 'dpi' && dpi != null) demoMouse.dpi = { x: dpi, y: dpi };
+    if (action === 'polling' && [125, 500, 1000].includes(value)) demoMouse.pollingRate = value;
+    r = { ...demoMouse };
+  } else if (action === 'dpi') r = await razer.setDpi(value, opts);
+  else if (action === 'polling') r = await razer.setPollingRate(value, opts);
+  else r = await razer.getMouseSettings(opts);
+  if (r.ok) {
+    mouse = r;
+    rebuildTrayMenu();
+  }
+  return r;
+}
+
+function dpiMenu() {
+  return {
+    label: mouse && mouse.dpi ? `DPI: ${mouse.dpi.x}` : 'DPI',
+    submenu: DPI_PRESETS.map((v) => ({
+      label: String(v),
+      type: 'radio',
+      checked: !!(mouse && mouse.dpi && mouse.dpi.x === v),
+      click: async () => {
+        const r = await mouseCall('dpi', v);
+        if (!r.ok) notify('DPI not changed', r.error, { sound: false });
+      },
+    })),
+  };
+}
+
 async function doPoll() {
   const s = S();
   const demo = s.device.demoMode || process.argv.includes('--demo');
@@ -466,6 +509,7 @@ function rebuildTrayMenu() {
       click: (mi) => setSettings({ widget: { clickThrough: mi.checked } }),
     },
     { label: 'Refresh now', click: () => pollNow() },
+    dpiMenu(),
     { type: 'separator' },
     { label: 'Settings…', click: () => openSettings() },
     { label: 'Battery history…', click: () => openSettings('history') },
@@ -561,6 +605,9 @@ function setupIpc() {
   // Renderer input is validated: unknown keys are dropped and values are type-checked / clamped.
   ipcMain.handle('set-settings', (_e, patch) => setSettings(sanitizePatch(patch)));
   ipcMain.handle('supported-devices', () => devices.supported());
+  ipcMain.handle('mouse-get', () => mouseCall('get'));
+  ipcMain.handle('mouse-set-dpi', (_e, v) => mouseCall('dpi', Number(v)));
+  ipcMain.handle('mouse-set-polling', (_e, v) => mouseCall('polling', Number(v)));
   ipcMain.handle('export-settings', async () => {
     const parent = settingsWin && !settingsWin.isDestroyed() ? settingsWin : undefined;
     const { canceled, filePath } = await dialog.showSaveDialog(parent, {
@@ -691,6 +738,7 @@ function setupIpc() {
       { label: trayLabel(), enabled: false },
       { type: 'separator' },
       { label: 'Refresh now', click: () => pollNow() },
+      dpiMenu(),
       {
         label: 'Style',
         submenu: styles.map(([v, l]) => ({

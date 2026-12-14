@@ -131,6 +131,11 @@
       desc: 'Live battery status for your Razer mouse.',
       blocks: [{ custom: dashboardBlock }],
     },
+    mouse: {
+      title: 'Mouse',
+      desc: 'DPI and polling rate. The mouse stores them itself, so they stay after you close Batto.',
+      blocks: [{ custom: mouseBlock }],
+    },
     appearance: {
       title: 'Appearance',
       desc: 'Pick a widget style and fine-tune how it looks. Changes apply instantly.',
@@ -634,6 +639,60 @@
           <div class="card tile"><small>Lowest</small><b>${lv.length ? Math.min(...lv) + '%' : '—'}</b></div>
           <div class="card tile"><small>Highest</small><b>${lv.length ? Math.max(...lv) + '%' : '—'}</b></div>
           <div class="card tile"><small>Time charging</small><b>${chgMs ? fmtDur(chgMs / 60000) : '—'}</b></div>`;
+      },
+    };
+  }
+
+  function mouseBlock() {
+    const PRESET_DPI = [400, 800, 1200, 1600, 3200];
+    return {
+      html: () => `
+        <div class="section">DPI</div>
+        <div class="card mouse-card">
+          <div class="mouse-now"><b id="mDpiNow">--</b><span id="mName">Reading your mouse…</span></div>
+          <div class="seg" id="mPresets">${PRESET_DPI.map((v) => `<button data-v="${v}">${v}</button>`).join('')}</div>
+          <div class="btns mouse-custom">
+            <input type="number" id="mDpi" min="100" max="30000" step="50" aria-label="Custom DPI">
+            <button class="btn primary" id="mApply">Set DPI</button>
+          </div>
+        </div>
+        <div class="section">Polling rate</div>
+        <div class="card mouse-card">
+          <div class="seg" id="mPolling">${[125, 500, 1000].map((v) => `<button data-v="${v}">${v} Hz</button>`).join('')}</div>
+          <p class="mouse-note">If Razer Synapse is running, it may put its own values back.</p>
+          <div class="btns"><button class="btn" id="mRead">Read from mouse</button></div>
+        </div>`,
+      mount: (el) => {
+        const show = (r) => {
+          if (!r.ok) {
+            $('#mName', el).textContent = r.error;
+            toast(r.error, true);
+            return false;
+          }
+          $('#mName', el).textContent = r.deviceName;
+          if (r.dpi) {
+            $('#mDpiNow', el).textContent = r.dpi.x;
+            $('#mDpi', el).value = r.dpi.x;
+          }
+          $$('#mPresets button', el).forEach((b) => b.classList.toggle('on', !!r.dpi && Number(b.dataset.v) === r.dpi.x));
+          $$('#mPolling button', el).forEach((b) => b.classList.toggle('on', Number(b.dataset.v) === r.pollingRate));
+          return true;
+        };
+        const apply = async (dpi) => {
+          const r = await batto.setDpi(dpi);
+          if (show(r)) toast(`DPI set to ${r.dpi ? r.dpi.x : dpi}`);
+        };
+        $$('#mPresets button', el).forEach((b) => (b.onclick = () => apply(Number(b.dataset.v))));
+        $('#mApply', el).onclick = () => apply(Number($('#mDpi', el).value));
+        $$('#mPolling button', el).forEach(
+          (b) =>
+            (b.onclick = async () => {
+              const r = await batto.setPollingRate(Number(b.dataset.v));
+              if (show(r)) toast(`Polling rate set to ${r.pollingRate} Hz`);
+            })
+        );
+        $('#mRead', el).onclick = async () => show(await batto.getMouse());
+        batto.getMouse().then(show);
       },
     };
   }

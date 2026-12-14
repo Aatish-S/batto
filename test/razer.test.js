@@ -51,3 +51,37 @@ test('lookup and supported() agree with the table', () => {
   assert.equal(lookup(0xdead), null);
   assert.equal(supported().length, DEVICES.length);
 });
+
+const { clampDpi, dpiArgs, decodeDpi, decodePolling } = require('../src/razer');
+
+test('dpiArgs sends storage, then X and Y as big-endian pairs', () => {
+  assert.deepEqual(dpiArgs(1600), [0x01, 0x06, 0x40, 0x06, 0x40, 0, 0]);
+});
+
+test('buildReport places arguments after the command and covers them in the CRC', () => {
+  const r = buildReport(0x1f, { cls: 0x04, id: 0x05, size: 0x07 }, dpiArgs(800));
+  assert.deepEqual([...r.subarray(8, 15)], [0x01, 0x03, 0x20, 0x03, 0x20, 0, 0]);
+  let crc = 0;
+  for (let i = 2; i < 88; i++) crc ^= r[i];
+  assert.equal(r[88], crc);
+});
+
+test('decodeDpi reads back what dpiArgs wrote', () => {
+  const rep = buildReport(0x1f, { cls: 0x04, id: 0x85, size: 0x07 }, dpiArgs(3200, 1800));
+  assert.deepEqual(decodeDpi(rep), { x: 3200, y: 1800 });
+});
+
+test('clampDpi keeps values in range and rejects non-numbers', () => {
+  assert.equal(clampDpi(50), 100);
+  assert.equal(clampDpi(99999), 30000);
+  assert.equal(clampDpi('1600'), 1600);
+  assert.equal(clampDpi('fast'), null);
+});
+
+test('decodePolling knows the three supported rates', () => {
+  assert.equal(decodePolling(0x01), 1000);
+  assert.equal(decodePolling(0x02), 500);
+  assert.equal(decodePolling(0x08), 125);
+  assert.equal(decodePolling(0x40), null);
+});
+
